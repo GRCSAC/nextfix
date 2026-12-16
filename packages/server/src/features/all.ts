@@ -74,6 +74,7 @@ export function featureDb(path: string): DatabaseSync {
     db = new DatabaseSync(path);
     db.exec('PRAGMA foreign_keys = ON');
     db.exec('PRAGMA busy_timeout = 5000');
+    db.exec('PRAGMA secure_delete = ON');
     applyFeatureMigrations(db);
     handles.set(path, db);
   }

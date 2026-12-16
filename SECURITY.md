@@ -4,8 +4,25 @@ NextFix reads source code, lockfiles and SBOM files on the machine it runs on. I
 outbound requests only to osv.dev, api.first.org (EPSS), cisa.gov (KEV), github.com and
 raw.githubusercontent.com for symbol derivation, and the issue trackers you configure
 yourself. It never sends source code anywhere; a created ticket contains the finding's
-reasoning, file paths and line numbers. Tracker credentials are stored unencrypted in the
-local NextFix database.
+reasoning, file paths and line numbers.
+
+Stored credentials (GitHub and Jira tokens, single sign-on client secrets, the SMTP password,
+Slack and Teams webhook addresses) are encrypted in the local database with AES-256-GCM, each
+bound to the field it belongs to. The 256-bit key is never in the database:
+
+- **Windows:** `secrets.key` beside the database, wrapped with Windows data protection (DPAPI)
+  for the user who runs NextFix. Copied to another machine or account, it does not open. If
+  Windows data protection cannot run, the server says so in its log and the file is protected
+  by the profile folder's permissions alone.
+- **Linux and macOS:** `secrets.key` beside the database, readable by its owner only.
+- **Anywhere:** `NEXTFIX_SECRET_KEY`, or a file named by `NEXTFIX_SECRET_KEY_FILE`, holding 32
+  random bytes as hex or base64. Nothing is then written to disk.
+
+This protects a database that is copied, backed up or shared on its own. It does not protect
+against someone who can already run programs as the same user, or, where the key is a plain
+file, read that user's whole state folder. Version 1.1.0 and earlier kept these credentials as
+plain text; 1.1.1 encrypts them on first start and rebuilds the database file so the old text
+is gone from it. Backups made before the upgrade still contain them.
 
 When a container image is configured, NextFix runs the `syft` binary found on the PATH (or
 named by `NEXTFIX_SYFT`), or, failing that, the pinned `anchore/syft` container through your
@@ -38,7 +55,7 @@ accepted only on loopback.
 
 Please do not open a public issue for a security problem in NextFix itself.
 
-Email **nextfix@grcsac.com** with:
+Email **contact@grcsac.com** with:
 - what you found and how to reproduce it,
 - the NextFix version (`nextfix --version`) and your platform,
 - whether you believe it is being exploited.

@@ -38,7 +38,7 @@ export function SsoPage() {
       setProviders(saved.providers);
       setSecrets({});
       setDirty(false);
-      setStatus({ ok: true, text: 'Saved. Secrets are stored and never shown again.' });
+      setStatus({ ok: true, text: 'Saved. Secrets are stored encrypted and never shown again.' });
     } catch (e) {
       setStatus({ ok: false, text: message(e) });
     } finally {
@@ -63,7 +63,7 @@ export function SsoPage() {
           {dirty && !busy && <span className="hint">Unsaved changes.</span>}
           {status && <span className={status.ok ? 'hint' : 'error'} role="status">{status.text}</span>}
         </div>
-        <p className="hint"><I.info /> Client secrets are stored only: the server keeps them encrypted and never sends them back to the browser. Leave the field blank to keep the saved one.</p>
+        <p className="hint"><I.info /> The server keeps client secrets encrypted and never sends them back to the browser. Leave the field blank to keep the saved one.</p>
       </section>
       {adding && <AddProviderModal existing={(providers ?? []).map((p) => p.id)} onClose={() => setAdding(false)} onAdd={(p) => { setProviders((l) => [...(l ?? []), p]); setDirty(true); setAdding(false); }} />}
       {removeId && (

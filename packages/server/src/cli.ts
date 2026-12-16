@@ -10,6 +10,7 @@ import { toolVersion } from '../../engine/src/version.ts';
 import './features/index.ts';
 import { closeFeatureDbs, featureDb } from './features/all.ts';
 import { startScheduler } from './features/schedule.ts';
+import { keyFromEnvironment } from './vault.ts';
 
 const HELP = `NextFix server ${toolVersion()}
 
@@ -158,6 +159,11 @@ async function main() {
     scanTimeoutMs = minutes * 60_000;
   }
 
+  try {
+    keyFromEnvironment();
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err));
+  }
   const store = new Store(values.db);
   const log = (m: string) => console.error(`· ${m}`);
   const allowOpen = values['allow-open'] === true;

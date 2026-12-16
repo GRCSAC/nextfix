@@ -35,8 +35,9 @@ hands both the executive and the engineer a short list with the evidence attache
 
 Point it at a Node.js, Python or Go project, or a container image, from the command line
 (`nextfix scan .`), or start the local dashboards with `nextfix serve`. Reports come out as JSON,
-OpenVEX and SARIF for CI gates and GitHub code scanning. It runs entirely on your own machine or
-server; nothing leaves your network. Apache-2.0.
+OpenVEX and SARIF for CI gates and GitHub code scanning. Source code stays on the machine or
+server running NextFix; vulnerability lookups and configured integrations make the outbound
+requests listed at https://nextfix.grcsac.com/privacy. Apache-2.0.
 
 ### Install scope
 

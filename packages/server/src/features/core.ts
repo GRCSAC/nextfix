@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { openRow, sealRow, vaultFor } from '../vault.ts';
 
 /* Types and helpers every feature module shares; index.ts re-exports them and adds the aggregates. */
 
@@ -92,20 +93,21 @@ export function findRoute(routes: Route[], method: string, path: string): { rout
   return { methodMismatch };
 }
 
-/** Settings access over the store's `settings` table (numbers were stored as plain text, which JSON also reads). */
+/** Settings access over the store's `settings` table (numbers were stored as plain text, which JSON also reads). Credentials are encrypted on the way in. */
 export function settingsFor(db: DatabaseSync): SettingsAccess {
+  const vault = vaultFor(db.location());
   return {
     get(key) {
       const r = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
       if (!r) return undefined;
       try {
-        return JSON.parse(r.value) as unknown;
+        return openRow(vault, `setting:${key}`, JSON.parse(r.value));
       } catch {
         return r.value;
       }
     },
     set(key, value) {
-      db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').run(key, JSON.stringify(value), new Date().toISOString());
+      db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').run(key, JSON.stringify(sealRow(vault, `setting:${key}`, value)), new Date().toISOString());
     },
   };
 }

@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import type { Decision, ReachTier, ScanReport, ScanSummary } from '../../engine/src/types.ts';
 import { featureMigrations } from './features/all.ts';
 import { nextfixHome } from '../../engine/src/home.ts';
+import { openRow, sealRow, sealStoredCredentials, vaultFor, type Vault } from './vault.ts';
 
 export interface TargetRow {
   id: number;
@@ -331,6 +332,7 @@ interface RawHistory {
 /** Scan history. One row per scan, full report kept as JSON so the UI can replay any scan. */
 export class Store {
   private db: DatabaseSync;
+  private vault: Vault | undefined;
   readonly path: string;
   readonly pid: number;
 
@@ -341,7 +343,11 @@ export class Store {
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA journal_mode = WAL');
     this.db.exec('PRAGMA foreign_keys = ON');
+    // Overwritten and deleted rows are zeroed, so a replaced credential does not survive in the file.
+    this.db.exec('PRAGMA secure_delete = ON');
     this.migrate();
+    this.vault = vaultFor(path);
+    sealStoredCredentials(this.db, this.vault);
   }
 
   private migrate(): void {
@@ -466,14 +472,14 @@ export class Store {
     this.db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').run(key, String(value), new Date().toISOString());
   }
 
-  // ---- integrations (tracker credentials live only in this local database) ----
+  // ---- integrations (tracker credentials live only in this local database, encrypted: vault.ts) ----
   getIntegration<T>(kind: string): T | undefined {
     const r = this.db.prepare('SELECT config FROM integrations WHERE kind = ?').get(kind) as { config: string } | undefined;
-    return r ? (JSON.parse(r.config) as T) : undefined;
+    return r ? (openRow(this.vault, `integration:${kind}`, JSON.parse(r.config)) as T) : undefined;
   }
 
   setIntegration(kind: string, config: unknown): void {
-    this.db.prepare('INSERT INTO integrations (kind, config, updated_at) VALUES (?, ?, ?) ON CONFLICT(kind) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at').run(kind, JSON.stringify(config), new Date().toISOString());
+    this.db.prepare('INSERT INTO integrations (kind, config, updated_at) VALUES (?, ?, ?) ON CONFLICT(kind) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at').run(kind, JSON.stringify(sealRow(this.vault, `integration:${kind}`, config)), new Date().toISOString());
   }
 
   deleteIntegration(kind: string): void {
@@ -715,14 +721,14 @@ export class Store {
     const r = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
     if (!r) return undefined;
     try {
-      return JSON.parse(r.value) as T;
+      return openRow(this.vault, `setting:${key}`, JSON.parse(r.value)) as T;
     } catch {
       return undefined;
     }
   }
 
   setJsonSetting(key: string, value: unknown): void {
-    this.db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').run(key, JSON.stringify(value), new Date().toISOString());
+    this.db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').run(key, JSON.stringify(sealRow(this.vault, `setting:${key}`, value)), new Date().toISOString());
   }
 
   /** A random secret shared by every server on this database (signs the short-lived OIDC cookie). Created on first use. */

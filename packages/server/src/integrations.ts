@@ -41,6 +41,12 @@ const GITHUB_DEFAULT_BASE = 'https://api.github.com';
 
 // ---------------- configuration ----------------
 
+/** Refuse early, in plain words, when the stored token is gone or cannot be decrypted on this machine. */
+export function requireCredential(kind: IntegrationKind, config: object): void {
+  if ((config as Record<string, unknown>)[SECRET_KEY[kind]]) return;
+  throw new IntegrationError(400, `The ${kind === 'github' ? 'GitHub' : 'Jira'} token is missing or cannot be decrypted on this machine; enter it again under Settings → Integrations`);
+}
+
 const KNOWN_KEYS: Record<IntegrationKind, string[]> = {
   github: ['repo', 'token', 'labels', 'apiBase'],
   jira: ['baseUrl', 'email', 'apiToken', 'projectKey', 'issueType'],

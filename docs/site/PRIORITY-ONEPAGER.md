@@ -152,7 +152,7 @@ now. Quiet routes and internal networks lower the bar for severity, never for ev
 **The score (0 to 100) only orders findings inside a decision; it never changes one.** Every
 decision carries its "why" in plain words: the route, the call, the guard, the traffic, the
 exploit data, the fix. Data: OSV advisories, FIRST EPSS, CISA KEV, your own logs and
-infrastructure files. Nothing leaves your machine but those lookups.
+infrastructure files. Your source code never leaves your machine.
 
 nextfix.grcsac.com · Apache-2.0 · free · NextFix and the NextFix logo are trademarks of GRCSAC LLC.
 
