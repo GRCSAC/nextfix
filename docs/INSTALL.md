@@ -78,7 +78,24 @@ Windows. Set `NEXTFIX_HOME` to move it (or `--db <file>` for the history databas
 | File | What |
 |---|---|
 | `nextfix.sqlite` (and `-wal`, `-shm` while running) | scan history, accounts, settings, exceptions, audit log |
+| `secrets.key` | the key that opens the credentials stored in `nextfix.sqlite`; made the first time one is saved |
 | `cache.sqlite` | OSV, EPSS and KEV answers with their expiry; derived vulnerable symbols |
+
+### Stored credentials
+
+Tracker tokens, single sign-on client secrets, the SMTP password and webhook addresses are
+encrypted in the database. On Windows the key in `secrets.key` is locked to the user who runs
+NextFix; on Linux and macOS the file is readable by its owner only. To keep the key out of the
+state folder altogether, which is worth doing in Docker, supply it yourself before storing any
+credential:
+
+```bash
+openssl rand -hex 32 > nextfix.key      # keep this somewhere safe
+```
+
+Pass it as `NEXTFIX_SECRET_KEY`, or mount the file and point `NEXTFIX_SECRET_KEY_FILE` at it.
+A credential saved under a different key reads as missing: Settings shows the field empty and
+you enter it again.
 
 ## Windows installer
 
@@ -194,8 +211,10 @@ readable. The advisory cache needs no care: entries expire on their own.
 
 ## Backup and restore
 
-What to keep is the state folder: `nextfix.sqlite` and, if you want to avoid re-fetching
-advisories after a restore, `cache.sqlite`. The database runs in WAL mode, so copy it
+What to keep is the state folder: `nextfix.sqlite`, `secrets.key` (or your own key, if you
+supply one) and, if you want to avoid re-fetching advisories after a restore, `cache.sqlite`.
+A backup that holds both the database and an unwrapped key can open the stored credentials, so
+store it accordingly. The database runs in WAL mode, so copy it
 either with the server stopped, or live through SQLite's own backup command, which produces a
 consistent single file:
 
@@ -205,6 +224,7 @@ tar czf nextfix-backup-$(date +%F).tgz -C ~ .nextfix
 
 # running server, with the sqlite3 tool installed
 sqlite3 ~/.nextfix/nextfix.sqlite ".backup 'nextfix-backup-$(date +%F).sqlite'"
+# and, separately, ~/.nextfix/secrets.key
 
 # Docker: the volume, with the container stopped
 docker compose stop nextfix
@@ -217,8 +237,10 @@ Restore is the reverse: stop the server, put `nextfix.sqlite` back (delete any s
 `nextfix.sqlite-wal` and `nextfix.sqlite-shm` beside it unless they came from the same
 backup), start the server. A backup from an older version migrates forward on start, like
 an upgrade. Passwords, sessions, API tokens and SSO settings are inside the database, so
-a restored instance is complete; sessions that were open when the backup was taken are
-simply signed out.
+with its `secrets.key` a restored instance is complete; sessions that were open when the backup
+was taken are simply signed out. On another Windows machine or account the key does not open:
+everything else is restored, and the tracker tokens, client secrets, SMTP password and webhooks
+are entered again.
 
 ## Behind a reverse proxy with HTTPS
 

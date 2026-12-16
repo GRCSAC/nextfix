@@ -5,6 +5,29 @@ All notable changes to NextFix are recorded here. Version numbers come from the 
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-16
+
+Stored credentials are encrypted.
+
+### Security
+- **Credentials at rest.** GitHub and Jira tokens, single sign-on client secrets, the SMTP
+  password and the Slack and Teams webhook addresses were kept as plain text in the local
+  database. They are now encrypted with AES-256-GCM under a key that is not in the database:
+  wrapped by Windows data protection (DPAPI) for the current user, in an owner-only file on
+  Linux and macOS, or supplied through `NEXTFIX_SECRET_KEY` or `NEXTFIX_SECRET_KEY_FILE`.
+  Upgrading encrypts what is already stored and rebuilds the database file so the old text
+  does not stay in it. Backups made by earlier versions still hold the plain text: delete
+  them, or replace the tokens they contain.
+- The single sign-on settings page said client secrets were encrypted. Until this version they
+  were not.
+
+### Changed
+- `secrets.key` joins the state folder; keep it with the database when backing up. A restored
+  database without its key keeps everything except these credentials, which are entered again.
+- The package descriptions and the scan page name the outbound lookups instead of saying that
+  nothing leaves the network.
+- Dependencies: React, Vite, semver and web-tree-sitter patch and minor releases.
+
 ## [1.1.0] — 2026-10-12
 
 Exposure observed, not inferred.

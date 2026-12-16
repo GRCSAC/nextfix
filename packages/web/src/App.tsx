@@ -513,7 +513,7 @@ function Welcome({ onAdd, busy }: { onAdd: (dir: string) => void; busy: boolean 
         <input type="text" value={dir} onChange={(e) => setDir(e.target.value)} placeholder="C:\path\to\your\app" aria-label="Project folder" autoFocus />
         <button type="submit" className="btn primary" disabled={busy || !dir.trim()}>Scan</button>
       </form>
-      <p className="hint">Nothing leaves your machine except advisory lookups to OSV, FIRST EPSS and CISA KEV.</p>
+      <p className="hint">Your source code stays on this machine. Scans look up advisories at OSV, FIRST EPSS and CISA KEV, and public fix commits on GitHub.</p>
     </div>
   );
 }

@@ -82,7 +82,7 @@ function General({ theme, onTheme, health, integrations, onIntegrationsChange, s
 
       <section className="card">
         <h2>Integrations</h2>
-        <p className="sub">Create tracker issues straight from a finding. Credentials are stored only in this machine's NextFix database.</p>
+        <p className="sub">Create tracker issues straight from a finding. Credentials are stored encrypted, only in this machine's NextFix database.</p>
         {!admin && <p className="hint"><I.lock /> Only an administrator can change integrations; the fields below are read-only for you.</p>}
         <div className={`grid two ${admin ? '' : 'readonly'}`} style={{ marginTop: 12 }}>
           <IntegrationForm

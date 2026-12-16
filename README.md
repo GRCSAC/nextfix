@@ -9,9 +9,9 @@ an entry point, **exposed** to an attacker, and **exploited** in the wild, and t
 the executive and the engineer a short list with the evidence attached.
 
 Built by GRCSAC for small and medium businesses: self-contained, runs locally or on your
-own server, nothing leaves your network.
+own server, your source code never leaves it.
 
-**Current version:** `v1.1.0` · history in [CHANGELOG.md](CHANGELOG.md)
+**Current version:** `v1.1.1` · history in [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -346,6 +346,7 @@ folder of challenge snippets that re-declare the server's routes without their i
 | Scheduled scans, nightly re-decide, weekly digest (e-mail, Slack, Teams) | ✅ |
 | Container image inventory (syft binary or container; CycloneDX / SPDX / Grype input; distro ecosystems) | ✅ |
 | Jira / GitHub Issues export (per finding and bulk, links remembered) | ✅ |
+| Stored credentials encrypted (AES-256-GCM; key held by Windows data protection, an owner-only file, or supplied from outside) | ✅ |
 | CI gate (`--fail-on`, exit codes) | ✅ |
 | SARIF 2.1.0 output, GitHub Actions template with pull-request comment (docs/ci) | ✅ |
 | Packaging: single executable per platform, Docker image with syft, signed release pipeline (docs/INSTALL.md) | ✅ |

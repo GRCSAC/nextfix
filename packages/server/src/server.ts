@@ -15,7 +15,7 @@ import { detectSbomFiles } from '../../engine/src/inventory/container.ts';
 import { asList, loadConfig } from '../../engine/src/config.ts';
 import { ticketMarkdown, ticketTitle } from '../../engine/src/report/ticket.ts';
 import type { Advisory, Finding, ScanReport } from '../../engine/src/types.ts';
-import { githubCreateIssue, githubTest, jiraCreateIssue, jiraTest, mergeIntegrationConfig, IntegrationError, type GitHubConfig, type JiraConfig } from './integrations.ts';
+import { githubCreateIssue, githubTest, jiraCreateIssue, jiraTest, mergeIntegrationConfig, requireCredential, IntegrationError, type GitHubConfig, type JiraConfig } from './integrations.ts';
 import { SETTING_KEYS, Store, type SettingKey } from './store.ts';
 import { diffReports, type ChangedFinding } from './diff.ts';
 import { HttpError, type AuthMode, type AuthUser, type HttpMethod, type Route, type RouteContext } from './auth/context.ts';
@@ -741,6 +741,7 @@ export function createNextFixServer(opts: ServerOptions) {
         const cfg = opts.store.getIntegration<GitHubConfig & JiraConfig>(b);
         if (!cfg) throw new HttpError(400, 'Not configured yet');
         try {
+          requireCredential(b, cfg);
           const msg = b === 'github' ? await githubTest(cfg) : await jiraTest(cfg);
           return send(res, 200, { ok: true, message: msg });
         } catch (err) {
@@ -759,6 +760,11 @@ export function createNextFixServer(opts: ServerOptions) {
         if (!report) throw new HttpError(404, 'Scan not found');
         const cfg = opts.store.getIntegration<GitHubConfig & JiraConfig>(kind);
         if (!cfg) throw new HttpError(400, `${kind === 'github' ? 'GitHub' : 'Jira'} is not configured (Settings → Integrations)`);
+        try {
+          requireCredential(kind, cfg);
+        } catch (err) {
+          throw new HttpError(400, err instanceof Error ? err.message : String(err));
+        }
         const existing = opts.store.listTickets(id);
         const targetName = report.target.name ?? report.target.dir;
         const results: { findingId: string; key?: string; url?: string; error?: string; skipped?: boolean }[] = [];

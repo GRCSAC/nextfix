@@ -6,4 +6,4 @@ Not acceptable: harassment, personal attacks, discriminatory remarks, publishing
 private information, or sustained disruption of discussions. Maintainers may edit, remove or
 lock contributions that cross that line and may block repeat offenders.
 
-Report problems to nextfix@grcsac.com. Reports are handled privately.
+Report problems to contact@grcsac.com. Reports are handled privately.

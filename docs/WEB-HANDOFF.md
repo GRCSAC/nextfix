@@ -128,9 +128,11 @@ Pipeline section: `--fail-on`, SARIF, the workflow in `docs/ci/`.
 
 **Privacy.** Section 2's last bullet, expanded: what is read (lockfiles, source, SBOMs),
 what is sent (package names and versions to OSV, CVE ids to FIRST, nothing else), where
-data lives (`~/.nextfix`), and that the dashboards run on the user's own machine.
+data lives (`~/.nextfix`), and that the dashboards run on the user's own machine. Since 1.1.1
+stored credentials (tracker tokens, client secrets, SMTP password, webhooks) are encrypted;
+use `SECURITY.md`'s wording, including what that does not protect against.
 
-**Support and security.** Issues on GitHub; security reports to nextfix@grcsac.com
+**Support and security.** Issues on GitHub; security reports to contact@grcsac.com
 (`SECURITY.md` promises an acknowledgement within three working days).
 
 ## 5a. The "How NextFix decides" one-pager

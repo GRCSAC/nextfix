@@ -35,6 +35,6 @@ The repository opens on the owner's word after 1.0. Each line names who does it.
 ## The first week
 
 - Watch issues daily; the templates ask for the NextFix version and the platform.
-- Security reports arrive at nextfix@grcsac.com (SECURITY.md); acknowledge within three
+- Security reports arrive at contact@grcsac.com (SECURITY.md); acknowledge within three
   working days.
 - Re-run the validation targets on the released executables, not the source tree.
