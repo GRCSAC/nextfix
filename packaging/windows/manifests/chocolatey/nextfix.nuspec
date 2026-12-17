@@ -8,7 +8,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>nextfix</id>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
     <packageSourceUrl>https://github.com/GRCSAC/nextfix/tree/main/packaging/windows/manifests/chocolatey</packageSourceUrl>
     <owners>GRCSAC</owners>
 
@@ -17,13 +17,13 @@
     <projectUrl>https://nextfix.grcsac.com</projectUrl>
     <projectSourceUrl>https://github.com/GRCSAC/nextfix</projectSourceUrl>
     <!-- Chocolatey moderation rejects raw.githubusercontent.com icons; jsDelivr serves the file from the release tag. -->
-    <iconUrl>https://cdn.jsdelivr.net/gh/GRCSAC/nextfix@v1.1.0/packaging/icons/nextfix-256.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/GRCSAC/nextfix@v1.1.1/packaging/icons/nextfix-256.png</iconUrl>
     <copyright>Copyright (c) 2026 GRCSAC LLC</copyright>
     <licenseUrl>https://github.com/GRCSAC/nextfix/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <docsUrl>https://github.com/GRCSAC/nextfix#readme</docsUrl>
     <bugTrackerUrl>https://github.com/GRCSAC/nextfix/issues</bugTrackerUrl>
-    <releaseNotes>https://github.com/GRCSAC/nextfix/releases/tag/v1.1.0</releaseNotes>
+    <releaseNotes>https://github.com/GRCSAC/nextfix/releases/tag/v1.1.1</releaseNotes>
     <tags>nextfix security vulnerability vulnerability-management sca sbom vex sarif reachability devsecops appsec cve cli</tags>
 
     <summary>Tells you which of an application's vulnerabilities to fix next, and why. Scanners find. NextFix decides.</summary>
@@ -35,8 +35,9 @@ hands both the executive and the engineer a short list with the evidence attache
 
 Point it at a Node.js, Python or Go project, or a container image, from the command line
 (`nextfix scan .`), or start the local dashboards with `nextfix serve`. Reports come out as JSON,
-OpenVEX and SARIF for CI gates and GitHub code scanning. It runs entirely on your own machine or
-server; nothing leaves your network. Apache-2.0.
+OpenVEX and SARIF for CI gates and GitHub code scanning. Source code stays on the machine or
+server running NextFix; vulnerability lookups and configured integrations make the outbound
+requests listed at https://nextfix.grcsac.com/privacy. Apache-2.0.
 
 ### Install scope
 
