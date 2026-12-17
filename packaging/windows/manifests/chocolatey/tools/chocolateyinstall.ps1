@@ -1,15 +1,15 @@
 $ErrorActionPreference = 'Stop'
 
 # Downloads the signed installer from the GitHub release rather than embedding it. The checksum
-# is the SHA256 of the signed NextFix-Setup-1.1.0.exe, the same value published in the
+# is the SHA256 of the signed NextFix-Setup-1.1.1.exe, the same value published in the
 # release's SHA256SUMS, filled in by packaging/windows/refresh-manifests.mjs from the staged
 # file so the package and the published asset agree by construction.
 
 $packageArgs = @{
   packageName    = 'nextfix'
   fileType       = 'exe'
-  url64bit       = 'https://github.com/GRCSAC/nextfix/releases/download/v1.1.0/NextFix-Setup-1.1.0.exe'
-  checksum64     = '68647AC97274D662DD5C0C78B0B6F25FB6C6190A167CDC6053ABBDBF0AEEF7C2'
+  url64bit       = 'https://github.com/GRCSAC/nextfix/releases/download/v1.1.1/NextFix-Setup-1.1.1.exe'
+  checksum64     = '665181A481910232A60530AD06278B0181C27923501D2C2EE1E602DC78D9AAA9'
   checksumType64 = 'sha256'
 
   # Inno Setup. /SP- suppresses the "This will install..." prompt that /VERYSILENT does not.
